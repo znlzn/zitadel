@@ -207,7 +207,8 @@
       "orgResolutionFailed": "Não foi possível determinar a organização para o cadastro",
       "sessionCreationFailed": "Não foi possível criar sessão ou determinar redirecionamento",
       "unknownError": "Ocorreu um erro desconhecido"
-    }
+    },
+    "or": "ou"
   },
   "ldap": {
     "title": "Login LDAP",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "Não foi possível vincular o provedor de identidade ao usuário",
       "couldNotRegisterUser": "Não foi possível cadastrar o usuário",
       "sessionMismatch": "O cadastro foi iniciado em outro navegador. Entre novamente com seu provedor de identidade."
-    }
+    },
+    "signInInstead": "Já tem uma conta? Entrar"
   },
   "invite": {
     "title": "Convidar Usuário",

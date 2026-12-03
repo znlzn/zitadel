@@ -207,7 +207,8 @@
       "orgResolutionFailed": "无法确定注册的组织",
       "sessionCreationFailed": "无法创建会话或确定重定向",
       "unknownError": "发生未知错误"
-    }
+    },
+    "or": "或"
   },
   "ldap": {
     "title": "使用 LDAP 登录",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "无法将 IDP 关联到用户",
       "couldNotRegisterUser": "无法注册用户",
       "sessionMismatch": "注册是在另一个浏览器中开始的。请使用您的身份提供商重新登录。"
-    }
+    },
+    "signInInstead": "已有账户？登录"
   },
   "invite": {
     "title": "邀请用户",

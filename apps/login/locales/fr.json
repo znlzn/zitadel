@@ -207,7 +207,8 @@
       "orgResolutionFailed": "Impossible de déterminer l'organisation pour l'inscription",
       "sessionCreationFailed": "Impossible de créer la session ou de déterminer la redirection",
       "unknownError": "Une erreur inconnue s'est produite"
-    }
+    },
+    "or": "ou"
   },
   "ldap": {
     "title": "Connexion LDAP",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "Impossible de lier le fournisseur d'identité à l'utilisateur",
       "couldNotRegisterUser": "Impossible d'inscrire l'utilisateur",
       "sessionMismatch": "L'inscription a été commencée dans un autre navigateur. Veuillez vous reconnecter avec votre fournisseur d'identité."
-    }
+    },
+    "signInInstead": "Vous avez déjà un compte ? Se connecter"
   },
   "invite": {
     "title": "Inviter un utilisateur",

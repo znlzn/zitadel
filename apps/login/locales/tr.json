@@ -207,7 +207,8 @@
       "orgResolutionFailed": "Kayıt için organizasyon belirlenemedi",
       "sessionCreationFailed": "Oturum oluşturulamadı veya yönlendirme belirlenemedi",
       "unknownError": "Bilinmeyen bir hata oluştu"
-    }
+    },
+    "or": "veya"
   },
   "ldap": {
     "title": "LDAP Girişi",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "IDP kullanıcıya bağlanamadı",
       "couldNotRegisterUser": "Kullanıcı kayıt edilemedi",
       "sessionMismatch": "Kayıt başka bir tarayıcıda başlatıldı. Lütfen kimlik sağlayıcınızla yeniden oturum açın."
-    }
+    },
+    "signInInstead": "Zaten hesabınız var mı? Giriş yapın"
   },
   "invite": {
     "title": "Kullanıcı Davet Et",

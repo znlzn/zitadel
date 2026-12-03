@@ -207,7 +207,8 @@
       "orgResolutionFailed": "Organisation für Registrierung konnte nicht ermittelt werden",
       "sessionCreationFailed": "Sitzung konnte nicht erstellt oder Weiterleitung konnte nicht ermittelt werden",
       "unknownError": "Ein unbekannter Fehler ist aufgetreten"
-    }
+    },
+    "or": "oder"
   },
   "ldap": {
     "title": "LDAP Login",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "IDP konnte nicht mit dem Benutzer verknüpft werden",
       "couldNotRegisterUser": "Benutzer konnte nicht registriert werden",
       "sessionMismatch": "Die Registrierung wurde in einem anderen Browser gestartet. Bitte melden Sie sich erneut bei Ihrem Identitätsanbieter an."
-    }
+    },
+    "signInInstead": "Sie haben bereits ein Konto? Anmelden"
   },
   "invite": {
     "title": "Benutzer einladen",

@@ -207,7 +207,8 @@
       "orgResolutionFailed": "Nie można określić organizacji do rejestracji",
       "sessionCreationFailed": "Nie można utworzyć sesji lub określić przekierowania",
       "unknownError": "Wystąpił nieznany błąd"
-    }
+    },
+    "or": "lub"
   },
   "ldap": {
     "title": "Zaloguj się przez LDAP",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "Nie udało się powiązać IDP z użytkownikiem",
       "couldNotRegisterUser": "Nie udało się zarejestrować użytkownika",
       "sessionMismatch": "Rejestracja została rozpoczęta w innej przeglądarce. Zaloguj się ponownie u swojego dostawcy tożsamości."
-    }
+    },
+    "signInInstead": "Masz już konto? Zaloguj się"
   },
   "invite": {
     "title": "Zaproś użytkownika",

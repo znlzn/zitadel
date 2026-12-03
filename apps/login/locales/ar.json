@@ -207,7 +207,8 @@
       "orgResolutionFailed": "تعذر تحديد المنظمة للتسجيل",
       "sessionCreationFailed": "تعذر إنشاء الجلسة أو تحديد إعادة التوجيه",
       "unknownError": "حدث خطأ غير معروف"
-    }
+    },
+    "or": "أو"
   },
   "ldap": {
     "title": "تسجيل الدخول LDAP",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "تعذر ربط IDP بالمستخدم",
       "couldNotRegisterUser": "تعذر تسجيل المستخدم",
       "sessionMismatch": "بدأ التسجيل في متصفح آخر. يرجى تسجيل الدخول مرة أخرى باستخدام موفر الهوية الخاص بك."
-    }
+    },
+    "signInInstead": "لديك حساب بالفعل؟ تسجيل الدخول"
   },
   "invite": {
     "title": "دعوة مستخدم",

@@ -29,6 +29,8 @@ type Props = {
   hideSuffix?: boolean;
   submit: boolean;
   allowRegister: boolean;
+  /** Show registration as a full-width button below the form instead of a text link. */
+  registerAsButton?: boolean;
 };
 
 export function UsernameForm({
@@ -41,6 +43,7 @@ export function UsernameForm({
   loginSettings,
   submit,
   allowRegister,
+  registerAsButton = false,
 }: Props) {
   const { register, handleSubmit, formState } = useForm<Inputs>({
     mode: "onChange",
@@ -97,6 +100,18 @@ export function UsernameForm({
     inputLabel = t("labels.usernameOrEmail");
   }
 
+  const goToRegister = () => {
+    const registerParams = new URLSearchParams();
+    if (organization) {
+      registerParams.append("organization", organization);
+    }
+    if (requestId) {
+      registerParams.append("requestId", requestId);
+    }
+
+    router.push("/register?" + registerParams);
+  };
+
   return (
     <>
       {samlData && <AutoSubmitForm url={samlData.url} fields={samlData.fields} />}
@@ -114,20 +129,10 @@ export function UsernameForm({
             data-testid="username-text-input"
             suffix={hideSuffix ? undefined : suffix}
           />
-          {allowRegister && (
+          {allowRegister && !registerAsButton && (
             <button
               className="hover:text-primary-light-500 dark:hover:text-primary-dark-500 text-sm transition-all"
-              onClick={() => {
-                const registerParams = new URLSearchParams();
-                if (organization) {
-                  registerParams.append("organization", organization);
-                }
-                if (requestId) {
-                  registerParams.append("requestId", requestId);
-                }
-
-                router.push("/register?" + registerParams);
-              }}
+              onClick={goToRegister}
               type="button"
               disabled={loading}
               data-testid="register-button"
@@ -157,6 +162,18 @@ export function UsernameForm({
             <Translated i18nKey="submit" namespace="loginname" />
           </Button>
         </div>
+        {allowRegister && registerAsButton && (
+          <Button
+            className="mt-4 w-full justify-center"
+            variant={ButtonVariants.Secondary}
+            onClick={goToRegister}
+            type="button"
+            disabled={loading}
+            data-testid="register-button"
+          >
+            <Translated i18nKey="register" namespace="loginname" />
+          </Button>
+        )}
       </form>
     </>
   );

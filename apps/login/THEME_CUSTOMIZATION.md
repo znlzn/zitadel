@@ -47,6 +47,21 @@ Add a custom background image:
 - Use external URLs: `https://example.com/background.jpg`
 - Leave empty for solid color backgrounds
 
+## Page Layout Options
+
+These change the order and density of the login and registration pages. They are read at
+runtime on the server (no rebuild needed), and without them the pages look like upstream.
+
+| Variable | Values | Effect |
+| --- | --- | --- |
+| `LOGIN_LAYOUT_IDP_POSITION` | `bottom` (default), `top` | `top` shows the identity provider buttons above the form, separated by "or" |
+| `LOGIN_LAYOUT_REGISTER_BUTTON` | `false` (default), `true` | Registration on the login page is a full-width button instead of a text link |
+| `LOGIN_LAYOUT_REGISTER_SIGNIN_LINK` | `false` (default), `true` | The registration page links back to the login page |
+| `LOGIN_LAYOUT_IDP_ICONS` | `false` (default), `true` | Generic OAuth/OIDC buttons show a logo when their name matches a known provider (Facebook, Microsoft) |
+| `LOGIN_LAYOUT_COMPACT` | `false` (default), `true` | A smaller logo and less empty space in the top-to-bottom layout |
+
+The new texts (`idp.or`, `register.signInInstead`) can be overridden like any other login text.
+
 ## Example Settings
 
 ### Tech Startup

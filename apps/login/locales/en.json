@@ -207,7 +207,8 @@
       "orgResolutionFailed": "Could not determine organization for registration",
       "sessionCreationFailed": "Could not create session or determine redirect",
       "unknownError": "An unknown error occurred"
-    }
+    },
+    "or": "or"
   },
   "ldap": {
     "title": "LDAP Login",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "Could not link IDP to user",
       "couldNotRegisterUser": "Could not register user",
       "sessionMismatch": "The registration was started in another browser. Please sign in with your identity provider again."
-    }
+    },
+    "signInInstead": "Already have an account? Sign in"
   },
   "invite": {
     "title": "Invite User",

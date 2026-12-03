@@ -1,8 +1,10 @@
 import { Alert } from "@/components/alert";
 import { DynamicTheme } from "@/components/dynamic-theme";
+import { IdpDivider } from "@/components/idp-divider";
 import { RegisterForm } from "@/components/register-form";
 import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
+import { getLayoutOptions } from "@/lib/layout-options";
 import { getServiceConfig } from "@/lib/server/service-url";
 import {
   getActiveIdentityProviders,
@@ -16,6 +18,7 @@ import { Organization } from "@zitadel/proto/zitadel/org/v2/org_pb";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
+import Link from "next/link";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("register");
@@ -82,6 +85,19 @@ export default async function Page(props: { searchParams: Promise<Record<string 
     );
   }
 
+  const layout = getLayoutOptions();
+  const showForm = !!(legal && passwordComplexitySettings && organization && loginSettings.allowLocalAuthentication);
+  const showIdps = loginSettings.allowExternalIdp && !!identityProviders.length;
+  const idpsOnTop = showIdps && layout.idpPosition === "top";
+
+  const signInParams = new URLSearchParams();
+  if (requestId) {
+    signInParams.append("requestId", requestId);
+  }
+  if (searchParams.organization) {
+    signInParams.append("organization", searchParams.organization);
+  }
+
   return (
     <DynamicTheme branding={branding}>
       <div className="flex flex-col space-y-4">
@@ -100,7 +116,19 @@ export default async function Page(props: { searchParams: Promise<Record<string 
           </Alert>
         )}
 
-        {legal && passwordComplexitySettings && organization && loginSettings.allowLocalAuthentication && (
+        {idpsOnTop && (
+          <>
+            <SignInWithIdp
+              identityProviders={identityProviders}
+              requestId={requestId}
+              organization={organization}
+              showLabel={false}
+            ></SignInWithIdp>
+            {showForm && <IdpDivider />}
+          </>
+        )}
+
+        {showForm && legal && passwordComplexitySettings && organization && (
           <RegisterForm
             idpCount={!loginSettings?.allowExternalIdp ? 0 : identityProviders.length}
             legal={legal}
@@ -113,7 +141,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
           ></RegisterForm>
         )}
 
-        {loginSettings?.allowExternalIdp && !!identityProviders.length && (
+        {showIdps && !idpsOnTop && (
           <>
             <SignInWithIdp
               identityProviders={identityProviders}
@@ -121,6 +149,18 @@ export default async function Page(props: { searchParams: Promise<Record<string 
               organization={organization}
             ></SignInWithIdp>
           </>
+        )}
+
+        {layout.registerSignInLink && (
+          <p className="ztdl-p mt-6 text-center text-sm">
+            <Link
+              href={`/loginname?${signInParams}`}
+              className="hover:text-primary-light-500 dark:hover:text-primary-dark-500 transition-all"
+              data-testid="sign-in-link"
+            >
+              <Translated i18nKey="signInInstead" namespace="register" />
+            </Link>
+          </p>
         )}
       </div>
     </DynamicTheme>

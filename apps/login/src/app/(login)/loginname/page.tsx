@@ -1,7 +1,9 @@
 import { DynamicTheme } from "@/components/dynamic-theme";
+import { IdpDivider } from "@/components/idp-divider";
 import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
 import { UsernameForm } from "@/components/username-form";
+import { getLayoutOptions } from "@/lib/layout-options";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { getActiveIdentityProviders, getBrandingSettings, getDefaultOrg, getLoginSettings } from "@/lib/server/zitadel";
 import { Organization } from "@zitadel/proto/zitadel/org/v2/org_pb";
@@ -50,6 +52,10 @@ export default async function Page(props: { searchParams: Promise<Record<string 
 
   const branding = await getBrandingSettings({ serviceConfig, organization: organization ?? defaultOrganization });
 
+  const layout = getLayoutOptions();
+  const showIdps = !!loginSettings?.allowExternalIdp && !!identityProviders?.length;
+  const idpsOnTop = showIdps && layout.idpPosition === "top";
+
   return (
     <DynamicTheme branding={branding}>
       <div className="flex flex-col space-y-4">
@@ -62,6 +68,20 @@ export default async function Page(props: { searchParams: Promise<Record<string 
       </div>
 
       <div className="w-full">
+        {idpsOnTop && (
+          <>
+            <SignInWithIdp
+              identityProviders={identityProviders}
+              requestId={requestId}
+              organization={organization}
+              postErrorRedirectUrl="/loginname"
+              loginHint={idpLoginHint}
+              showLabel={false}
+            ></SignInWithIdp>
+            {loginSettings?.allowLocalAuthentication && <IdpDivider />}
+          </>
+        )}
+
         {loginSettings?.allowLocalAuthentication && (
           <UsernameForm
             loginName={loginName}
@@ -73,10 +93,11 @@ export default async function Page(props: { searchParams: Promise<Record<string 
             hideSuffix={branding?.hideLoginNameSuffix}
             submit={submit}
             allowRegister={!!loginSettings?.allowRegister}
+            registerAsButton={layout.registerButton}
           ></UsernameForm>
         )}
 
-        {loginSettings?.allowExternalIdp && !!identityProviders?.length && (
+        {showIdps && !idpsOnTop && (
           <div className="w-full pt-6 pb-4">
             <SignInWithIdp
               identityProviders={identityProviders}

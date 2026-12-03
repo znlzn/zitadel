@@ -5,6 +5,7 @@ import { useResponsiveLayout } from "@/lib/theme-hooks";
 import { BrandingSettings } from "@zitadel/proto/zitadel/settings/v2/branding_settings_pb";
 import React, { Children, ReactNode } from "react";
 import { Card } from "./card";
+import { useLayoutOptions } from "./layout-options-provider";
 import { ThemeWrapper } from "./theme-wrapper";
 
 /**
@@ -27,6 +28,7 @@ export function DynamicTheme({
   branding?: BrandingSettings;
 }) {
   const { isSideBySide } = useResponsiveLayout();
+  const { compact } = useLayoutOptions();
 
   // Resolve children immediately to avoid passing functions through React
   const actualChildren: ReactNode = React.useMemo(() => {
@@ -98,14 +100,14 @@ export function DynamicTheme({
             return (
               <div className="relative mx-auto w-full max-w-[440px] px-4 py-4">
                 <Card>
-                  <div className="mx-auto flex flex-col items-center space-y-8">
+                  <div className={`mx-auto flex flex-col items-center ${compact ? "space-y-4" : "space-y-8"}`}>
                     <div className="relative flex flex-row items-center justify-center">
                       {branding && (
                         <Logo
                           lightSrc={branding.lightTheme?.logoUrl}
                           darkSrc={branding.darkTheme?.logoUrl}
-                          height={150}
-                          width={150}
+                          height={compact ? 80 : 150}
+                          width={compact ? 80 : 150}
                         />
                       )}
                     </div>
@@ -113,7 +115,9 @@ export function DynamicTheme({
                     {hasMultipleChildren ? (
                       <>
                         {/* Title and description - center aligned */}
-                        <div className="mb-4 flex w-full flex-col items-center text-center">{titleContent}</div>
+                        <div className={`${compact ? "" : "mb-4"}flex w-full flex-col items-center text-center`}>
+                          {titleContent}
+                        </div>
 
                         {/* Form content - left aligned */}
                         <div className="w-full">{formContent}</div>
@@ -123,7 +127,7 @@ export function DynamicTheme({
                       <div className="w-full">{actualChildren}</div>
                     )}
 
-                    <div className="flex flex-row justify-between"></div>
+                    {!compact && <div className="flex flex-row justify-between"></div>}
                   </div>
                 </Card>
               </div>

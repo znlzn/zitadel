@@ -207,7 +207,8 @@
       "orgResolutionFailed": "Kon organisatie voor registratie niet bepalen",
       "sessionCreationFailed": "Kon sessie niet aanmaken of omleiding bepalen",
       "unknownError": "Er is een onbekende fout opgetreden"
-    }
+    },
+    "or": "of"
   },
   "ldap": {
     "title": "LDAP-inlog",
@@ -374,7 +375,8 @@
       "couldNotLinkIDP": "Kon IDP niet aan gebruiker koppelen",
       "couldNotRegisterUser": "Kon gebruiker niet registreren",
       "sessionMismatch": "De registratie is in een andere browser gestart. Meld je opnieuw aan bij je identiteitsprovider."
-    }
+    },
+    "signInInstead": "Heb je al een account? Inloggen"
   },
   "invite": {
     "title": "Gebruiker uitnodigen",
