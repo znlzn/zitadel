@@ -14,6 +14,7 @@ import { AutoSubmitForm } from "./auto-submit-form";
 import { BackButton } from "./back-button";
 import { Button, ButtonVariants } from "./button";
 import { TextInput } from "./input";
+import { useLayoutOptions } from "./layout-options-provider";
 import { PrivacyPolicyCheckboxes } from "./privacy-policy-checkboxes";
 import { Spinner } from "./spinner";
 import { Translated } from "./translated";
@@ -60,6 +61,7 @@ export function RegisterForm({
 
   const [loading, setLoading] = useState<boolean>(false);
   const [selected, setSelected] = useState<AuthenticationMethod>(methods[0]);
+  const { compact } = useLayoutOptions();
   const [error, setError] = useState<string>("");
   const [samlData, setSamlData] = useState<{ url: string; fields: Record<string, string> } | null>(null);
 
@@ -117,7 +119,7 @@ export function RegisterForm({
     <>
       {samlData && <AutoSubmitForm url={samlData.url} fields={samlData.fields} />}
       <form className="w-full">
-        <div className="mb-4 grid grid-cols-2 gap-4">
+        <div className={`grid grid-cols-2 ${compact ? "mb-2 gap-3" : "mb-4 gap-4"}`}>
           <div className="">
             <TextInput
               type="firstname"
@@ -159,11 +161,11 @@ export function RegisterForm({
         {/* show chooser if both methods are allowed */}
         {loginSettings && loginSettings.allowLocalAuthentication && loginSettings.passkeysType == PasskeysType.ALLOWED && (
           <>
-            <p className="ztdl-p mt-4 mb-6 block text-left">
+            <p className={`ztdl-p block text-left ${compact ? "mt-2 mb-3" : "mt-4 mb-6"}`}>
               <Translated i18nKey="selectMethod" namespace="register" />
             </p>
 
-            <div className="pb-4">
+            <div className={compact ? "pb-2" : "pb-4"}>
               <AuthenticationMethodRadio selected={selected} selectionChanged={setSelected} />
             </div>
           </>
@@ -184,7 +186,7 @@ export function RegisterForm({
           </div>
         )}
 
-        <div className="mt-8 flex w-full flex-row items-center justify-between">
+        <div className={`${compact ? "mt-4" : "mt-8"} flex w-full flex-row items-center justify-between`}>
           <BackButton data-testid="back-button" />
           <Button
             type="submit"

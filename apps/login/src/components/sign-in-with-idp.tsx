@@ -14,6 +14,7 @@ import { SignInWithGithub } from "./idps/sign-in-with-github";
 import { SignInWithGitlab } from "./idps/sign-in-with-gitlab";
 import { SignInWithGoogle } from "./idps/sign-in-with-google";
 import { SignInWithZitadel } from "./idps/sign-in-with-zitadel";
+import { useLayoutOptions } from "./layout-options-provider";
 import { Translated } from "./translated";
 
 export interface SignInWithIDPProps {
@@ -38,6 +39,7 @@ export function SignInWithIdp({
   showLabel = true,
 }: Readonly<SignInWithIDPProps>) {
   const [state, action, _isPending] = useActionState(redirectToIdp, {});
+  const { compact } = useLayoutOptions();
 
   const renderIDPButton = (idp: IdentityProvider, index: number) => {
     const { id, name, type } = idp;
@@ -81,7 +83,12 @@ export function SignInWithIdp({
           <Translated i18nKey="orSignInWith" namespace="idp" />
         </p>
       )}
-      {!!identityProviders?.length && identityProviders?.map(renderIDPButton)}
+      {!!identityProviders?.length &&
+        (compact && identityProviders.length > 1 ? (
+          <div className="grid grid-cols-2 gap-2">{identityProviders.map(renderIDPButton)}</div>
+        ) : (
+          identityProviders.map(renderIDPButton)
+        ))}
       {state?.error && (
         <div className="py-4">
           <Alert>{state?.error}</Alert>

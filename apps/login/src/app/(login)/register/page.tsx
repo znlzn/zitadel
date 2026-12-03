@@ -152,7 +152,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
         )}
 
         {layout.registerSignInLink && (
-          <p className="ztdl-p mt-6 text-center text-sm">
+          <p className={`ztdl-p text-center text-sm ${layout.compact ? "mt-3" : "mt-6"}`}>
             <Link
               href={`/loginname?${signInParams}`}
               className="hover:text-primary-light-500 dark:hover:text-primary-dark-500 transition-all"
