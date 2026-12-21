@@ -7,7 +7,7 @@ import { genericIdpIcon } from "./generic-idp-icon";
 
 export const SignInWithGeneric = forwardRef<HTMLButtonElement, SignInWithIdentityProviderProps>(
   function SignInWithGeneric(props, ref) {
-    const { children, name = "", className = "h-[50px]", ...restProps } = props;
+    const { children, name = "", className = "", ...restProps } = props;
     const { idpIcons } = useLayoutOptions();
     const icon = idpIcons ? genericIdpIcon(name) : undefined;
     if (icon && !children) {

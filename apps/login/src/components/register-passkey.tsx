@@ -253,11 +253,7 @@ export function RegisterPasskey({
             <Translated i18nKey="set.cancelled" namespace="passkey" />
           </Alert>
           <p className="ztdl-p mt-3 text-sm">
-            <Link
-              href={passwordInsteadHref}
-              className="text-primary-light-500 dark:text-primary-dark-500 font-medium underline"
-              data-testid="use-password-instead"
-            >
+            <Link href={passwordInsteadHref} className="ztdl-link" data-testid="use-password-instead">
               <Translated i18nKey="set.usePasswordInstead" namespace="passkey" />
             </Link>
           </p>

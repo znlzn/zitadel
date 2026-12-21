@@ -141,6 +141,17 @@ describe("Card Component", () => {
     });
   });
 
+  describe("PWA look", () => {
+    it("uses the PWA surface, a thin stroke and rounded-2xl, without shadows", () => {
+      delete process.env.NEXT_PUBLIC_THEME_APPEARANCE;
+      delete process.env.NEXT_PUBLIC_THEME_ROUNDNESS;
+      const { container } = render(<Card>Content</Card>);
+      const card = container.firstChild as HTMLElement;
+      expect(card).toHaveClass("bg-[var(--pwa-surface)]", "border", "border-[var(--pwa-border)]", "rounded-2xl");
+      expect(card.className).not.toMatch(/shadow/);
+    });
+  });
+
   describe("Multiple Appearance Themes", () => {
     it("should render with flat appearance", () => {
       process.env.NEXT_PUBLIC_THEME_APPEARANCE = "flat";

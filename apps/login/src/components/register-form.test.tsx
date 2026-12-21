@@ -52,6 +52,54 @@ describe("RegisterForm", () => {
     expect(getByTestId("passkey-radio")).toHaveAttribute("aria-checked", "true");
   });
 
+  test("method rows are equal, full-width rows one under another with the badge on the passkey row", async () => {
+    setWebAuthn(true);
+    const { getByTestId } = render(
+      <RegisterForm legal={defaultLegal} organization="org-1" idpCount={0} loginSettings={passkeyAndPassword} />,
+    );
+
+    const tiles = getByTestId("method-tiles");
+    expect(tiles).toHaveClass("flex-col");
+    expect(tiles).not.toHaveClass("flex-row", "sm:flex-row");
+    for (const id of ["passkey-radio", "password-radio"]) {
+      expect(getByTestId(id)).toHaveClass("w-full", "min-w-0", "min-h-12");
+    }
+    expect(getByTestId("passkey-radio")).toContainElement(getByTestId("passkey-recommended"));
+    expect(getByTestId("password-radio")).not.toContainElement(getByTestId("passkey-recommended"));
+  });
+
+  test("the submit button is full width and stays primary-coloured (faded, not grey) while disabled", async () => {
+    setWebAuthn(true);
+    const { getByTestId } = render(
+      <RegisterForm legal={defaultLegal} organization="org-1" idpCount={0} loginSettings={passkeyAndPassword} />,
+    );
+
+    const submit = getByTestId("submit-button");
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveClass("w-full", "font-semibold", "disabled:opacity-50");
+    expect(submit.className).not.toMatch(/disabled:bg-gray/);
+  });
+
+  test("shows the back button by default and hides it when registration is the start screen", async () => {
+    setWebAuthn(true);
+    const withBack = render(
+      <RegisterForm legal={defaultLegal} organization="org-1" idpCount={0} loginSettings={passkeyAndPassword} />,
+    );
+    expect(withBack.queryByText("back")).toBeInTheDocument();
+    cleanup();
+
+    const noBack = render(
+      <RegisterForm
+        legal={defaultLegal}
+        organization="org-1"
+        idpCount={0}
+        loginSettings={passkeyAndPassword}
+        showBack={false}
+      />,
+    );
+    expect(noBack.queryByText("back")).not.toBeInTheDocument();
+  });
+
   test("falls back to the password and hides the recommendation without WebAuthn", async () => {
     setWebAuthn(false);
     const { getByTestId, queryByTestId } = render(
@@ -84,6 +132,9 @@ describe("RegisterForm", () => {
     fireEvent.click(getByTestId("submit-button"));
 
     expect(await findByTestId("already-exists")).toBeInTheDocument();
+    // links look like in the PWA: primary colour, no standing underline
+    expect(getByTestId("already-exists-sign-in")).toHaveClass("ztdl-link");
+    expect(getByTestId("already-exists-sign-in").className).not.toMatch(/(^|\s)underline(\s|$)/);
     const href = getByTestId("already-exists-sign-in").getAttribute("href") ?? "";
     const params = new URLSearchParams(href.split("?")[1]);
     expect(href.startsWith("/loginname?")).toBe(true);

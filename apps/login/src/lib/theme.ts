@@ -95,9 +95,9 @@ export const ROUNDNESS_CLASSES = {
   },
   pwa: {
     card: "rounded-2xl",
-    button: "rounded", // 0.25rem, like the PWA buttons and inputs
-    input: "rounded",
-    image: "rounded",
+    button: "rounded-md", // 6px, like the PWA buttons and inputs
+    input: "rounded-md",
+    image: "rounded-md",
     avatar: "rounded-full",
     avatarContainer: "rounded-full",
     themeSwitch: "rounded-full",
@@ -131,18 +131,19 @@ export const SPACING_STYLES = {
   },
   compact: {
     spacing: "space-y-4",
-    padding: "p-4",
+    padding: "p-4 sm:p-6",
   },
 } as const;
 
 // Appearance styling (complete design philosophies)
 export const APPEARANCE_STYLES = {
   flat: {
-    card: "bg-background-light-400 dark:bg-background-dark-500 border border-black/10 dark:border-white/10",
-    button: "border border-button-light-border dark:border-button-dark-border", // No shadows for flat design
-    "idp-button": "border border-button-light-border dark:border-button-dark-border", // No shadows for flat design
+    // PWA look: a muted surface with a thin stroke, no shadows (tokens come from globals.scss).
+    card: "border border-[var(--pwa-border)]",
+    button: "border", // the colour is set per variant
+    "idp-button": "border-0 ring-1 ring-inset ring-[var(--pwa-field)]", // like the PWA outline button
     typography: "font-normal",
-    background: "bg-background-light-500 dark:bg-background-dark-500", // Same as usual background
+    background: "bg-[var(--pwa-surface)]",
   },
   material: {
     card: "bg-background-light-400 dark:bg-background-dark-500 shadow-sm border-0",

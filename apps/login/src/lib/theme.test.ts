@@ -305,8 +305,9 @@ describe("Theme Configuration", () => {
     });
 
     it("gives buttons and inputs the small PWA radius and the card rounded-2xl", () => {
-      expect(getComponentRoundness("button")).toBe("rounded");
-      expect(getComponentRoundness("input")).toBe("rounded");
+      // 6px, measured on the PWA (UButton / UInput)
+      expect(getComponentRoundness("button")).toBe("rounded-md");
+      expect(getComponentRoundness("input")).toBe("rounded-md");
       expect(getComponentRoundness("card")).toBe("rounded-2xl");
     });
 

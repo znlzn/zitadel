@@ -161,7 +161,7 @@ export function UsernameForm({
           />
           {allowRegister && !registerAsButton && (
             <button
-              className="hover:text-primary-light-500 dark:hover:text-primary-dark-500 text-sm transition-all"
+              className="ztdl-link text-sm"
               onClick={goToRegister}
               type="button"
               disabled={loading}
@@ -177,13 +177,11 @@ export function UsernameForm({
             <Alert>{error}</Alert>
           </div>
         )}
-        <div className="mt-4 flex w-full flex-row items-center">
-          <BackButton data-testid="back-button" />
-          <span className="flex-grow"></span>
+        <div className="mt-3 flex w-full flex-col gap-2">
           <Button
             data-testid="submit-button"
             type="submit"
-            className="self-end"
+            className="w-full"
             variant={ButtonVariants.Primary}
             disabled={loading || !formState.isValid}
             onClick={handleSubmit((e) => submitLoginName(e, organization))}
@@ -194,7 +192,7 @@ export function UsernameForm({
         </div>
         {webAuthnSupported && (
           <Button
-            className="mt-4 w-full justify-center"
+            className="mt-2 w-full justify-center"
             variant={ButtonVariants.Secondary}
             onClick={signInWithPasskey}
             type="button"
@@ -206,7 +204,7 @@ export function UsernameForm({
         )}
         {allowRegister && registerAsButton && (
           <Button
-            className="mt-4 w-full justify-center"
+            className="mt-2 w-full justify-center"
             variant={ButtonVariants.Secondary}
             onClick={goToRegister}
             type="button"
@@ -216,6 +214,9 @@ export function UsernameForm({
             <Translated i18nKey="register" namespace="loginname" />
           </Button>
         )}
+        <div className="mt-2 flex w-full justify-center">
+          <BackButton data-testid="back-button" />
+        </div>
       </form>
     </>
   );

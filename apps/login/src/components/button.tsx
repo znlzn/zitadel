@@ -12,6 +12,7 @@ export enum ButtonVariants {
   Primary = "Primary",
   Secondary = "Secondary",
   Destructive = "Destructive",
+  Ghost = "Ghost",
 }
 
 export enum ButtonColors {
@@ -35,19 +36,22 @@ export const getButtonClasses = (
 ) =>
   clsx(
     {
-      "box-border leading-36px text-14px inline-flex items-center focus:outline-none transition-colors transition-shadow duration-300": true,
-      "disabled:border-none disabled:bg-gray-300 disabled:text-gray-600 disabled:shadow-none disabled:cursor-not-allowed disabled:dark:bg-gray-700 disabled:dark:text-gray-900":
+      "box-border inline-flex items-center justify-center text-sm font-semibold focus:outline-none transition-colors transition-shadow duration-300": true,
+      // Disabled keeps the primary colour at lower opacity, like the PWA, instead of turning grey.
+      "border-transparent disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed":
         variant === ButtonVariants.Primary,
+      "text-[var(--pwa-muted)] border-transparent hover:bg-black/5 hover:dark:bg-white/10 hover:text-[var(--pwa-text)] disabled:opacity-50 disabled:cursor-not-allowed":
+        variant === ButtonVariants.Ghost,
       "bg-primary-light-500 dark:bg-primary-dark-500 hover:bg-primary-light-400 hover:dark:bg-primary-dark-400 text-primary-light-contrast-500 dark:text-primary-dark-contrast-500":
         variant === ButtonVariants.Primary && color !== ButtonColors.Warn,
       "bg-warn-light-500 dark:bg-warn-dark-500 hover:bg-warn-light-400 hover:dark:bg-warn-dark-400 text-white dark:text-white":
         variant === ButtonVariants.Primary && color === ButtonColors.Warn,
-      "border border-button-light-border dark:border-button-dark-border text-gray-950 hover:bg-gray-500/20 hover:dark:bg-white/10 focus:bg-gray-500/20 focus:dark:bg-white/10 dark:text-white disabled:text-gray-600 disabled:hover:bg-transparent disabled:dark:hover:bg-transparent disabled:cursor-not-allowed disabled:dark:text-gray-900":
+      "border-[var(--pwa-field)] text-[var(--pwa-text)] hover:bg-black/5 hover:dark:bg-white/10 focus:bg-black/5 focus:dark:bg-white/10 disabled:opacity-50 disabled:hover:bg-transparent disabled:cursor-not-allowed":
         variant === ButtonVariants.Secondary,
-      "border border-button-light-border dark:border-button-dark-border text-warn-light-500 dark:text-warn-dark-500 hover:bg-warn-light-500/10 dark:hover:bg-warn-light-500/10 focus:bg-warn-light-500/20 dark:focus:bg-warn-light-500/20":
-        color === ButtonColors.Warn && variant !== ButtonVariants.Primary,
+      "border-[var(--pwa-field)] text-warn-light-500 dark:text-warn-dark-500 hover:bg-warn-light-500/10 dark:hover:bg-warn-light-500/10 focus:bg-warn-light-500/20 dark:focus:bg-warn-light-500/20":
+        color === ButtonColors.Warn && variant !== ButtonVariants.Primary && variant !== ButtonVariants.Ghost,
       "px-16 py-2": size === ButtonSizes.Large,
-      "px-4 h-[36px]": size === ButtonSizes.Small,
+      "px-4 h-11": size === ButtonSizes.Small,
     },
     roundnessClasses, // Apply the full roundness classes directly
     appearance, // Apply appearance-specific styling (shadows, borders, etc.)
