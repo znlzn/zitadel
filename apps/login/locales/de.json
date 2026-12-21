@@ -26,6 +26,8 @@
     "title": "Willkommen zurück!",
     "description": "Geben Sie Ihre Anmeldedaten ein.",
     "register": "Neuen Benutzer registrieren",
+    "registerLink": "Noch kein Konto? Kostenlos erstellen",
+    "signInWithPasskey": "Mit Passkey anmelden",
     "submit": "Weiter",
     "labels": {
       "loginname": "Loginname",
@@ -50,7 +52,9 @@
       "localAuthenticationNotAllowed": "Lokale Authentifizierung nicht zulässig! Wenden Sie sich für weitere Informationen an Ihren Administrator.",
       "passkeysNotAllowed": "Passkeys nicht zulässig! Wenden Sie sich für weitere Informationen an Ihren Administrator.",
       "couldNotFindIdentityProvider": "Identitätsanbieter konnte nicht gefunden werden.",
-      "userNotActive": "Das Benutzerkonto ist inaktiv. Wenden Sie sich für weitere Informationen an Ihren Administrator."
+      "userNotActive": "Das Benutzerkonto ist inaktiv. Wenden Sie sich für weitere Informationen an Ihren Administrator.",
+      "noPasskey": "Dieses Konto hat noch keinen Passkey. Melden Sie sich auf andere Weise an.",
+      "enterLoginForPasskey": "E-Mail oder Benutzernamen eingeben"
     }
   },
   "zitadel": {
@@ -310,6 +314,8 @@
         "link": "Passkey-Authentifizierung"
       },
       "skip": "Überspringen",
+      "cancelled": "Der Passkey konnte nicht erstellt werden. Sie können es erneut versuchen oder ein Passwort festlegen.",
+      "usePasswordInstead": "Stattdessen Passwort festlegen",
       "submit": "Weiter"
     }
   },
@@ -327,6 +333,8 @@
   "register": {
     "methods": {
       "passkey": "Passkey",
+      "recommended": "Empfohlen",
+      "passkeyBenefit": "Schneller und sicherer als ein Passwort",
       "password": "Passwort"
     },
     "disabled": {
@@ -374,9 +382,10 @@
       "userNotFound": "Benutzer nicht im System gefunden",
       "couldNotLinkIDP": "IDP konnte nicht mit dem Benutzer verknüpft werden",
       "couldNotRegisterUser": "Benutzer konnte nicht registriert werden",
-      "sessionMismatch": "Die Registrierung wurde in einem anderen Browser gestartet. Bitte melden Sie sich erneut bei Ihrem Identitätsanbieter an."
+      "sessionMismatch": "Die Registrierung wurde in einem anderen Browser gestartet. Bitte melden Sie sich erneut bei Ihrem Identitätsanbieter an.",
+      "alreadyExists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits."
     },
-    "signInInstead": "Sie haben bereits ein Konto? Anmelden"
+    "signInInstead": "Ich habe schon ein Konto – anmelden"
   },
   "invite": {
     "title": "Benutzer einladen",

@@ -107,6 +107,15 @@ export default async function Page(props: { searchParams: Promise<Record<string 
         <p className="ztdl-p">
           <Translated i18nKey="description" namespace="register" />
         </p>
+        <p className="ztdl-p text-sm">
+          <Link
+            href={`/loginname?${signInParams}`}
+            className="text-primary-light-500 dark:text-primary-dark-500 font-medium underline"
+            data-testid="sign-in-link"
+          >
+            <Translated i18nKey="signInInstead" namespace="register" />
+          </Link>
+        </p>
       </div>
 
       <div className="w-full">
@@ -149,18 +158,6 @@ export default async function Page(props: { searchParams: Promise<Record<string 
               organization={organization}
             ></SignInWithIdp>
           </>
-        )}
-
-        {layout.registerSignInLink && (
-          <p className={`ztdl-p text-center text-sm ${layout.compact ? "mt-3" : "mt-6"}`}>
-            <Link
-              href={`/loginname?${signInParams}`}
-              className="hover:text-primary-light-500 dark:hover:text-primary-dark-500 transition-all"
-              data-testid="sign-in-link"
-            >
-              <Translated i18nKey="signInInstead" namespace="register" />
-            </Link>
-          </p>
         )}
       </div>
     </DynamicTheme>

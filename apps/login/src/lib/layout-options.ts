@@ -14,7 +14,21 @@ export interface LayoutOptions {
   idpIcons: boolean;
   /** LOGIN_LAYOUT_COMPACT: a smaller logo and less empty space, for short screens. */
   compact: boolean;
+  /**
+   * LOGIN_LAYOUT_START_PAGE: "register" sends a visitor with no session, no known account, no
+   * login_hint and no prompt to registration first; sign-in stays one link away.
+   */
+  startPage: StartPage;
+  /** LOGIN_HOME_URL: the logo links here (an http(s) address); empty means the logo is not a link. */
+  homeUrl: string;
+  /**
+   * LOGIN_HOME_DEFAULT_LOCALE: the language the home site serves without a language prefix in its
+   * path. Every other language gets "/<locale>" appended to LOGIN_HOME_URL.
+   */
+  homeDefaultLocale: string;
 }
+
+export type StartPage = "loginname" | "register";
 
 export const DEFAULT_LAYOUT_OPTIONS: LayoutOptions = {
   idpPosition: "bottom",
@@ -22,6 +36,9 @@ export const DEFAULT_LAYOUT_OPTIONS: LayoutOptions = {
   registerSignInLink: false,
   idpIcons: false,
   compact: false,
+  startPage: "loginname",
+  homeUrl: "",
+  homeDefaultLocale: "",
 };
 
 function isTrue(value: string | undefined): boolean {
@@ -35,5 +52,17 @@ export function getLayoutOptions(env: Record<string, string | undefined> = proce
     registerSignInLink: isTrue(env.LOGIN_LAYOUT_REGISTER_SIGNIN_LINK),
     idpIcons: isTrue(env.LOGIN_LAYOUT_IDP_ICONS),
     compact: isTrue(env.LOGIN_LAYOUT_COMPACT),
+    startPage: env.LOGIN_LAYOUT_START_PAGE === "register" ? "register" : "loginname",
+    // anything but http(s) (for example "javascript:") is dropped, the logo then stays a plain image
+    homeUrl: /^https?:\/\//i.test(env.LOGIN_HOME_URL ?? "") ? (env.LOGIN_HOME_URL as string).replace(/\/+$/, "") : "",
+    homeDefaultLocale: env.LOGIN_HOME_DEFAULT_LOCALE ?? "",
   };
+}
+
+/** The address the logo links to for the given language, or undefined when no home URL is set. */
+export function buildHomeHref(options: Pick<LayoutOptions, "homeUrl" | "homeDefaultLocale">, locale: string) {
+  if (!options.homeUrl) {
+    return undefined;
+  }
+  return locale && locale !== options.homeDefaultLocale ? `${options.homeUrl}/${locale}` : options.homeUrl;
 }

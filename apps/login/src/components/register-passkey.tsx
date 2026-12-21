@@ -2,6 +2,7 @@
 
 import { coerceToArrayBuffer, coerceToBase64Url } from "@/helpers/base64";
 import { registerPasskeyLink, verifyPasskeyRegistration } from "@/lib/actions/passkeys";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -39,6 +40,7 @@ export function RegisterPasskey({
   });
 
   const [error, setError] = useState<string>("");
+  const [cancelled, setCancelled] = useState<boolean>(false);
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -80,6 +82,16 @@ export function RegisterPasskey({
     [organization, requestId, sessionId, useCode, userId, initialLoginName, router],
   );
 
+  // The user already exists at this point, so the password is set on the existing account.
+  const passwordInsteadHref = (() => {
+    const params = new URLSearchParams({ initial: "true" });
+    const name = initialLoginName;
+    if (name) params.set("loginName", name);
+    if (organization) params.set("organization", organization);
+    if (requestId) params.set("requestId", requestId);
+    return "/password/set?" + params;
+  })();
+
   async function submitVerify(
     passkeyId: string,
     passkeyName: string,
@@ -113,6 +125,7 @@ export function RegisterPasskey({
       return;
     }
 
+    setCancelled(false);
     setLoading(true);
 
     let regReq;
@@ -168,7 +181,17 @@ export function RegisterPasskey({
       });
     }
 
-    const credentials = await navigator.credentials.create(options);
+    let credentials: Credential | null;
+    try {
+      credentials = await navigator.credentials.create(options);
+    } catch (e) {
+      // The person closed the browser prompt (NotAllowedError) or the device cannot create the
+      // passkey: say so and offer the password instead of leaving a silent dead end.
+      console.warn("Passkey creation failed", e);
+      setCancelled(true);
+      setError("");
+      return;
+    }
 
     if (
       !credentials ||
@@ -221,6 +244,23 @@ export function RegisterPasskey({
       {error && (
         <div className="py-4">
           <Alert>{error}</Alert>
+        </div>
+      )}
+
+      {cancelled && (
+        <div className="py-4" data-testid="passkey-cancelled">
+          <Alert>
+            <Translated i18nKey="set.cancelled" namespace="passkey" />
+          </Alert>
+          <p className="ztdl-p mt-3 text-sm">
+            <Link
+              href={passwordInsteadHref}
+              className="text-primary-light-500 dark:text-primary-dark-500 font-medium underline"
+              data-testid="use-password-instead"
+            >
+              <Translated i18nKey="set.usePasswordInstead" namespace="passkey" />
+            </Link>
+          </p>
         </div>
       )}
 

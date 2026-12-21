@@ -26,6 +26,8 @@
     "title": "Witamy ponownie!",
     "description": "Wprowadź dane logowania.",
     "register": "Zarejestruj nowego użytkownika",
+    "registerLink": "Nie masz konta? Załóż je za darmo",
+    "signInWithPasskey": "Zaloguj się kluczem dostępu",
     "submit": "Kontynuuj",
     "labels": {
       "loginname": "Login",
@@ -50,7 +52,9 @@
       "localAuthenticationNotAllowed": "Uwierzytelnianie lokalne nie jest dozwolone! Skontaktuj się z administratorem, aby uzyskać więcej informacji.",
       "passkeysNotAllowed": "Klucze dostępu są niedozwolone! Skontaktuj się z administratorem, aby uzyskać więcej informacji.",
       "couldNotFindIdentityProvider": "Nie udało się znaleźć dostawcy tożsamości.",
-      "userNotActive": "Użytkownik jest nieaktywny. Skontaktuj się z administratorem, aby uzyskać więcej informacji."
+      "userNotActive": "Użytkownik jest nieaktywny. Skontaktuj się z administratorem, aby uzyskać więcej informacji.",
+      "noPasskey": "To konto nie ma jeszcze klucza dostępu. Zaloguj się inną metodą.",
+      "enterLoginForPasskey": "Wpisz e-mail lub nazwę użytkownika"
     }
   },
   "zitadel": {
@@ -310,6 +314,8 @@
         "link": "Uwierzytelnianie kluczem dostępu"
       },
       "skip": "Pomiń",
+      "cancelled": "Nie udało się utworzyć klucza dostępu. Możesz spróbować ponownie albo ustawić hasło.",
+      "usePasswordInstead": "Ustaw hasło zamiast tego",
       "submit": "Kontynuuj"
     }
   },
@@ -326,6 +332,8 @@
   },
   "register": {
     "methods": {
+      "recommended": "Zalecane",
+      "passkeyBenefit": "Szybciej i bezpieczniej niż hasło",
       "passkey": "Klucz dostępu",
       "password": "Hasło"
     },
@@ -374,9 +382,10 @@
       "userNotFound": "Nie znaleziono użytkownika w systemie",
       "couldNotLinkIDP": "Nie udało się powiązać IDP z użytkownikiem",
       "couldNotRegisterUser": "Nie udało się zarejestrować użytkownika",
-      "sessionMismatch": "Rejestracja została rozpoczęta w innej przeglądarce. Zaloguj się ponownie u swojego dostawcy tożsamości."
+      "sessionMismatch": "Rejestracja została rozpoczęta w innej przeglądarce. Zaloguj się ponownie u swojego dostawcy tożsamości.",
+      "alreadyExists": "Konto z tym adresem e-mail już istnieje."
     },
-    "signInInstead": "Masz już konto? Zaloguj się"
+    "signInInstead": "Mam już konto — zaloguj się"
   },
   "invite": {
     "title": "Zaproś użytkownika",

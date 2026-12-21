@@ -5,7 +5,7 @@
 @layer base {
   h1,
   .ztdl-h1 {
-    @apply text-center text-2xl;
+    @apply text-center text-2xl font-semibold;
   }
 
   .ztdl-p {
@@ -16,6 +16,16 @@
 html {
   --background-color: #ffffff;
   --dark-background-color: #000000;
+}
+
+// Keyboard focus outline in the primary colour, like the PWA.
+:focus-visible {
+  outline: 2px solid var(--theme-light-primary-500);
+  outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: var(--theme-dark-primary-500);
 }
 
 .form-checkbox {

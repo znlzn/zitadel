@@ -2,11 +2,14 @@
 
 import { registerUser } from "@/lib/actions/register";
 import { handleServerActionResponse } from "@/lib/client-utils";
+import { REGISTER_ERROR_ALREADY_EXISTS } from "@/lib/register-errors";
+import { isWebAuthnSupported } from "@/lib/webauthn-support";
 import { LegalAndSupportSettings } from "@zitadel/proto/zitadel/settings/v2/legal_settings_pb";
 import { LoginSettings, PasskeysType } from "@zitadel/proto/zitadel/settings/v2/login_settings_pb";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 import { Alert, AlertType } from "./alert";
 import { AuthenticationMethod, AuthenticationMethodRadio, methods } from "./authentication-method-radio";
@@ -48,7 +51,7 @@ export function RegisterForm({
   loginSettings,
   idpCount = 0,
 }: Props) {
-  const { register, handleSubmit, formState } = useForm<Inputs>({
+  const { register, handleSubmit, formState, watch } = useForm<Inputs>({
     mode: "onChange",
     defaultValues: {
       email: email ?? "",
@@ -61,7 +64,17 @@ export function RegisterForm({
 
   const [loading, setLoading] = useState<boolean>(false);
   const [selected, setSelected] = useState<AuthenticationMethod>(methods[0]);
+  const [webAuthnSupported, setWebAuthnSupported] = useState<boolean>(true);
+  const [alreadyExists, setAlreadyExists] = useState<boolean>(false);
   const { compact } = useLayoutOptions();
+
+  // Passkey is the default. A browser without WebAuthn can't create one, so it starts on the password.
+  useEffect(() => {
+    if (!isWebAuthnSupported()) {
+      setWebAuthnSupported(false);
+      setSelected(AuthenticationMethod.Password);
+    }
+  }, []);
   const [error, setError] = useState<string>("");
   const [samlData, setSamlData] = useState<{ url: string; fields: Record<string, string> } | null>(null);
 
@@ -69,6 +82,7 @@ export function RegisterForm({
 
   async function submitAndRegister(values: Inputs) {
     setLoading(true);
+    setAlreadyExists(false);
     try {
       const response = await registerUser({
         email: values.email,
@@ -77,6 +91,13 @@ export function RegisterForm({
         organization: organization,
         requestId: requestId,
       });
+
+      // branch on the stable code, never on the translated text
+      if ("code" in response && response.code === REGISTER_ERROR_ALREADY_EXISTS) {
+        setError("");
+        setAlreadyExists(true);
+        return response;
+      }
 
       handleServerActionResponse(response, router, setSamlData, setError);
 
@@ -108,6 +129,13 @@ export function RegisterForm({
   }
 
   const { errors } = formState;
+
+  // "Sign in" from the already-exists message: same flow, with the typed e-mail prefilled.
+  const signInParams = new URLSearchParams();
+  if (requestId) signInParams.set("requestId", requestId);
+  if (organization) signInParams.set("organization", organization);
+  const typedEmail = watch("email");
+  if (typedEmail) signInParams.set("loginName", typedEmail);
 
   const [tosAndPolicyAccepted, setTosAndPolicyAccepted] = useState(false);
 
@@ -166,7 +194,11 @@ export function RegisterForm({
             </p>
 
             <div className={compact ? "pb-2" : "pb-4"}>
-              <AuthenticationMethodRadio selected={selected} selectionChanged={setSelected} />
+              <AuthenticationMethodRadio
+                selected={selected}
+                selectionChanged={setSelected}
+                recommendPasskey={webAuthnSupported}
+              />
             </div>
           </>
         )}
@@ -183,6 +215,23 @@ export function RegisterForm({
         {error && (
           <div className="py-4">
             <Alert>{error}</Alert>
+          </div>
+        )}
+
+        {alreadyExists && (
+          <div className="py-4" data-testid="already-exists">
+            <Alert>
+              <Translated i18nKey="errors.alreadyExists" namespace="register" />
+            </Alert>
+            <p className="ztdl-p mt-3 text-sm">
+              <Link
+                href={`/loginname?${signInParams}`}
+                className="text-primary-light-500 dark:text-primary-dark-500 font-medium underline"
+                data-testid="already-exists-sign-in"
+              >
+                <Translated i18nKey="signInInstead" namespace="register" />
+              </Link>
+            </p>
           </div>
         )}
 

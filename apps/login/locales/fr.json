@@ -26,6 +26,8 @@
     "title": "Bienvenue!",
     "description": "Entrez vos données de connexion.",
     "register": "Enregistrer un nouveau compte",
+    "registerLink": "Pas encore de compte ? Créez-en un gratuitement",
+    "signInWithPasskey": "Se connecter avec une clé d'accès",
     "submit": "Continuer",
     "labels": {
       "loginname": "Identifiant",
@@ -50,7 +52,9 @@
       "localAuthenticationNotAllowed": "L'authentification locale n'est pas autorisée ! Contactez votre administrateur pour plus d'informations.",
       "passkeysNotAllowed": "Les clés d'accès ne sont pas autorisées ! Contactez votre administrateur pour plus d'informations.",
       "couldNotFindIdentityProvider": "Impossible de trouver le fournisseur d'identité.",
-      "userNotActive": "L'utilisateur n'est pas actif. Contactez votre administrateur pour plus d'informations."
+      "userNotActive": "L'utilisateur n'est pas actif. Contactez votre administrateur pour plus d'informations.",
+      "noPasskey": "Ce compte n'a pas encore de clé d'accès. Connectez-vous autrement.",
+      "enterLoginForPasskey": "Saisissez votre e-mail ou nom d'utilisateur"
     }
   },
   "zitadel": {
@@ -310,6 +314,8 @@
         "link": "Authentification par clé d'accès"
       },
       "skip": "Ignorer",
+      "cancelled": "Impossible de créer la clé d'accès. Vous pouvez réessayer ou définir un mot de passe.",
+      "usePasswordInstead": "Définir un mot de passe à la place",
       "submit": "Continuer"
     }
   },
@@ -327,6 +333,8 @@
   "register": {
     "methods": {
       "passkey": "Clé d'accès",
+      "recommended": "Recommandé",
+      "passkeyBenefit": "Plus rapide et plus sûr qu'un mot de passe",
       "password": "Mot de passe"
     },
     "disabled": {
@@ -374,9 +382,10 @@
       "userNotFound": "Utilisateur non trouvé dans le système",
       "couldNotLinkIDP": "Impossible de lier le fournisseur d'identité à l'utilisateur",
       "couldNotRegisterUser": "Impossible d'inscrire l'utilisateur",
-      "sessionMismatch": "L'inscription a été commencée dans un autre navigateur. Veuillez vous reconnecter avec votre fournisseur d'identité."
+      "sessionMismatch": "L'inscription a été commencée dans un autre navigateur. Veuillez vous reconnecter avec votre fournisseur d'identité.",
+      "alreadyExists": "Un compte avec cette adresse e-mail existe déjà."
     },
-    "signInInstead": "Vous avez déjà un compte ? Se connecter"
+    "signInInstead": "J'ai déjà un compte — me connecter"
   },
   "invite": {
     "title": "Inviter un utilisateur",

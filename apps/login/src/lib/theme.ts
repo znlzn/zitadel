@@ -1,6 +1,6 @@
 // Theme configuration system for customizable login experience
 
-export type ThemeRoundness = "edgy" | "mid" | "full";
+export type ThemeRoundness = "edgy" | "mid" | "full" | "pwa";
 export type ThemeLayout = "side-by-side" | "top-to-bottom";
 export type ThemeAppearance = "flat" | "material" | "glass";
 export type ThemeSpacing = "regular" | "compact";
@@ -25,11 +25,12 @@ export interface ThemeConfig {
 }
 
 // Default component-specific roundness configuration
+// Zgubidoo: the PWA look (small radius on buttons and inputs, rounded-2xl card, no shadows).
 export const DEFAULT_COMPONENT_ROUNDNESS: ComponentRoundnessConfig = {
-  card: "mid",
-  button: "mid",
-  input: "mid",
-  image: "mid",
+  card: "pwa",
+  button: "pwa",
+  input: "pwa",
+  image: "pwa",
   avatar: "full", // Avatars default to full roundness
   avatarContainer: "full", // Avatar containers default to full roundness
   themeSwitch: "full", // Theme switch defaults to full roundness
@@ -37,11 +38,11 @@ export const DEFAULT_COMPONENT_ROUNDNESS: ComponentRoundnessConfig = {
 
 // Default theme configuration
 export const DEFAULT_THEME: ThemeConfig = {
-  roundness: "mid",
+  roundness: "pwa",
   componentRoundness: DEFAULT_COMPONENT_ROUNDNESS,
   layout: "top-to-bottom",
   appearance: "flat",
-  spacing: "regular",
+  spacing: "compact",
 };
 
 // Get theme configuration from environment variables
@@ -91,6 +92,15 @@ export const ROUNDNESS_CLASSES = {
     avatar: "rounded-lg",
     avatarContainer: "rounded-md",
     themeSwitch: "rounded-md",
+  },
+  pwa: {
+    card: "rounded-2xl",
+    button: "rounded", // 0.25rem, like the PWA buttons and inputs
+    input: "rounded",
+    image: "rounded",
+    avatar: "rounded-full",
+    avatarContainer: "rounded-full",
+    themeSwitch: "rounded-full",
   },
   full: {
     card: "rounded-3xl",

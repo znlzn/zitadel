@@ -1,8 +1,10 @@
 "use client";
 
 import { Logo } from "@/components/logo";
+import { buildHomeHref } from "@/lib/layout-options";
 import { useResponsiveLayout } from "@/lib/theme-hooks";
 import { BrandingSettings } from "@zitadel/proto/zitadel/settings/v2/branding_settings_pb";
+import { useLocale } from "next-intl";
 import React, { Children, ReactNode } from "react";
 import { Card } from "./card";
 import { useLayoutOptions } from "./layout-options-provider";
@@ -28,7 +30,9 @@ export function DynamicTheme({
   branding?: BrandingSettings;
 }) {
   const { isSideBySide } = useResponsiveLayout();
-  const { compact } = useLayoutOptions();
+  const layoutOptions = useLayoutOptions();
+  const { compact } = layoutOptions;
+  const homeHref = buildHomeHref(layoutOptions, useLocale());
 
   // Resolve children immediately to avoid passing functions through React
   const actualChildren: ReactNode = React.useMemo(() => {
@@ -64,6 +68,7 @@ export function DynamicTheme({
                             darkSrc={branding.darkTheme?.logoUrl}
                             height={150}
                             width={150}
+                            href={homeHref}
                           />
                         )}
 
@@ -108,6 +113,7 @@ export function DynamicTheme({
                           darkSrc={branding.darkTheme?.logoUrl}
                           height={compact ? 80 : 150}
                           width={compact ? 80 : 150}
+                          href={homeHref}
                         />
                       )}
                     </div>

@@ -2,6 +2,7 @@
 
 import { sendLoginname } from "@/lib/actions/loginname";
 import { handleServerActionResponse } from "@/lib/client-utils";
+import { isWebAuthnSupported } from "@/lib/webauthn-support";
 import { LoginSettings } from "@zitadel/proto/zitadel/settings/v2/login_settings_pb";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -45,7 +46,7 @@ export function UsernameForm({
   allowRegister,
   registerAsButton = false,
 }: Props) {
-  const { register, handleSubmit, formState } = useForm<Inputs>({
+  const { register, handleSubmit, formState, setFocus } = useForm<Inputs>({
     mode: "onChange",
     defaultValues: {
       loginName: loginName ? loginName : "",
@@ -59,10 +60,17 @@ export function UsernameForm({
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [samlData, setSamlData] = useState<{ url: string; fields: Record<string, string> } | null>(null);
+  const [webAuthnSupported, setWebAuthnSupported] = useState<boolean>(false);
+
+  // The passkey button only makes sense in a browser that can use passkeys.
+  useEffect(() => {
+    setWebAuthnSupported(isWebAuthnSupported());
+  }, []);
 
   const submitLoginName = useCallback(
-    async (values: Inputs, organization?: string) => {
+    async (values: Inputs, organization?: string, deferResponse = false) => {
       setLoading(true);
+      setError("");
 
       try {
         const res = await sendLoginname({
@@ -73,7 +81,10 @@ export function UsernameForm({
           suffix,
         });
 
-        handleServerActionResponse(res, router, setSamlData, setError);
+        // the passkey button inspects the response itself before navigating
+        if (!deferResponse) {
+          handleServerActionResponse(res, router, setSamlData, setError);
+        }
         return res;
       } catch {
         setError(t("errors.internalError"));
@@ -82,6 +93,25 @@ export function UsernameForm({
       }
     },
     [defaultOrganization, requestId, suffix, router, t],
+  );
+
+  // A passkey sign-in needs to know the account first (Zitadel can't start a passkey check without a
+  // user), so the button asks for the login name when it is empty. With a name it follows the normal
+  // routing, which already goes straight to the passkey for a user that has one; otherwise the person
+  // stays here with a note and can continue with the regular button.
+  const signInWithPasskey = handleSubmit(
+    async (values) => {
+      const res = await submitLoginName(values, organization, true);
+      if (res && "redirect" in res && res.redirect && !res.redirect.startsWith("/passkey")) {
+        setError(t("errors.noPasskey"));
+      } else if (res) {
+        handleServerActionResponse(res, router, setSamlData, setError);
+      }
+    },
+    () => {
+      setError(t("errors.enterLoginForPasskey"));
+      setFocus("loginName");
+    },
   );
 
   useEffect(() => {
@@ -137,7 +167,7 @@ export function UsernameForm({
               disabled={loading}
               data-testid="register-button"
             >
-              <Translated i18nKey="register" namespace="loginname" />
+              <Translated i18nKey="registerLink" namespace="loginname" />
             </button>
           )}
         </div>
@@ -162,6 +192,18 @@ export function UsernameForm({
             <Translated i18nKey="submit" namespace="loginname" />
           </Button>
         </div>
+        {webAuthnSupported && (
+          <Button
+            className="mt-4 w-full justify-center"
+            variant={ButtonVariants.Secondary}
+            onClick={signInWithPasskey}
+            type="button"
+            disabled={loading}
+            data-testid="passkey-button"
+          >
+            <Translated i18nKey="signInWithPasskey" namespace="loginname" />
+          </Button>
+        )}
         {allowRegister && registerAsButton && (
           <Button
             className="mt-4 w-full justify-center"
