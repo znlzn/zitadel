@@ -1,6 +1,6 @@
 // Theme configuration system for customizable login experience
 
-export type ThemeRoundness = "edgy" | "mid" | "full";
+export type ThemeRoundness = "edgy" | "mid" | "full" | "pwa";
 export type ThemeLayout = "side-by-side" | "top-to-bottom";
 export type ThemeAppearance = "flat" | "material" | "glass";
 export type ThemeSpacing = "regular" | "compact";
@@ -25,11 +25,12 @@ export interface ThemeConfig {
 }
 
 // Default component-specific roundness configuration
+// Zgubidoo: the PWA look (small radius on buttons and inputs, rounded-2xl card, no shadows).
 export const DEFAULT_COMPONENT_ROUNDNESS: ComponentRoundnessConfig = {
-  card: "mid",
-  button: "mid",
-  input: "mid",
-  image: "mid",
+  card: "pwa",
+  button: "pwa",
+  input: "pwa",
+  image: "pwa",
   avatar: "full", // Avatars default to full roundness
   avatarContainer: "full", // Avatar containers default to full roundness
   themeSwitch: "full", // Theme switch defaults to full roundness
@@ -37,11 +38,11 @@ export const DEFAULT_COMPONENT_ROUNDNESS: ComponentRoundnessConfig = {
 
 // Default theme configuration
 export const DEFAULT_THEME: ThemeConfig = {
-  roundness: "mid",
+  roundness: "pwa",
   componentRoundness: DEFAULT_COMPONENT_ROUNDNESS,
   layout: "top-to-bottom",
   appearance: "flat",
-  spacing: "regular",
+  spacing: "compact",
 };
 
 // Get theme configuration from environment variables
@@ -92,6 +93,15 @@ export const ROUNDNESS_CLASSES = {
     avatarContainer: "rounded-md",
     themeSwitch: "rounded-md",
   },
+  pwa: {
+    card: "rounded-2xl",
+    button: "rounded-md", // 6px, like the PWA buttons and inputs
+    input: "rounded-md",
+    image: "rounded-md",
+    avatar: "rounded-full",
+    avatarContainer: "rounded-full",
+    themeSwitch: "rounded-full",
+  },
   full: {
     card: "rounded-3xl",
     button: "rounded-full",
@@ -121,18 +131,19 @@ export const SPACING_STYLES = {
   },
   compact: {
     spacing: "space-y-4",
-    padding: "p-4",
+    padding: "p-4 sm:p-6",
   },
 } as const;
 
 // Appearance styling (complete design philosophies)
 export const APPEARANCE_STYLES = {
   flat: {
-    card: "bg-background-light-400 dark:bg-background-dark-500 border border-black/10 dark:border-white/10",
-    button: "border border-button-light-border dark:border-button-dark-border", // No shadows for flat design
-    "idp-button": "border border-button-light-border dark:border-button-dark-border", // No shadows for flat design
+    // PWA look: a muted surface with a thin stroke, no shadows (tokens come from globals.scss).
+    card: "border border-[var(--pwa-border)]",
+    button: "border", // the colour is set per variant
+    "idp-button": "border-0 ring-1 ring-inset ring-[var(--pwa-field)]", // like the PWA outline button
     typography: "font-normal",
-    background: "bg-background-light-500 dark:bg-background-dark-500", // Same as usual background
+    background: "bg-[var(--pwa-surface)]",
   },
   material: {
     card: "bg-background-light-400 dark:bg-background-dark-500 shadow-sm border-0",

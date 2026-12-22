@@ -59,6 +59,9 @@ runtime on the server (no rebuild needed), and without them the pages look like 
 | `LOGIN_LAYOUT_REGISTER_SIGNIN_LINK` | `false` (default), `true` | The registration page links back to the login page |
 | `LOGIN_LAYOUT_IDP_ICONS` | `false` (default), `true` | Generic OAuth/OIDC buttons show a logo when their name matches a known provider (Facebook, Microsoft) |
 | `LOGIN_LAYOUT_COMPACT` | `false` (default), `true` | A smaller logo and less empty space in the top-to-bottom layout |
+| `LOGIN_LAYOUT_START_PAGE` | `loginname` (default), `register` | `register` starts a visitor with no session, no known account, no `login_hint` and no `prompt` on registration (default organization). `prompt=login`, `login_hint`, `prompt=none`, `prompt=select_account` and existing sessions keep their routing |
+| `LOGIN_HOME_URL` | empty (default), an `http(s)` URL | The logo links to this address (for example the app's home page), with `/<locale>` appended for every language except `LOGIN_HOME_DEFAULT_LOCALE`. Without it the logo is not a link |
+| `LOGIN_HOME_DEFAULT_LOCALE` | empty (default), a locale such as `pl` | The language the home site serves without a language prefix |
 
 The new texts (`idp.or`, `register.signInInstead`) can be overridden like any other login text.
 

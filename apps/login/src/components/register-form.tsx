@@ -2,11 +2,14 @@
 
 import { registerUser } from "@/lib/actions/register";
 import { handleServerActionResponse } from "@/lib/client-utils";
+import { REGISTER_ERROR_ALREADY_EXISTS } from "@/lib/register-errors";
+import { isWebAuthnSupported } from "@/lib/webauthn-support";
 import { LegalAndSupportSettings } from "@zitadel/proto/zitadel/settings/v2/legal_settings_pb";
 import { LoginSettings, PasskeysType } from "@zitadel/proto/zitadel/settings/v2/login_settings_pb";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 import { Alert, AlertType } from "./alert";
 import { AuthenticationMethod, AuthenticationMethodRadio, methods } from "./authentication-method-radio";
@@ -36,6 +39,8 @@ type Props = {
   requestId?: string;
   loginSettings?: LoginSettings;
   idpCount: number;
+  /** Hidden when registration is the start screen: there is nowhere to go back to. */
+  showBack?: boolean;
 };
 
 export function RegisterForm({
@@ -47,8 +52,9 @@ export function RegisterForm({
   requestId,
   loginSettings,
   idpCount = 0,
+  showBack = true,
 }: Props) {
-  const { register, handleSubmit, formState } = useForm<Inputs>({
+  const { register, handleSubmit, formState, watch } = useForm<Inputs>({
     mode: "onChange",
     defaultValues: {
       email: email ?? "",
@@ -61,7 +67,17 @@ export function RegisterForm({
 
   const [loading, setLoading] = useState<boolean>(false);
   const [selected, setSelected] = useState<AuthenticationMethod>(methods[0]);
+  const [webAuthnSupported, setWebAuthnSupported] = useState<boolean>(true);
+  const [alreadyExists, setAlreadyExists] = useState<boolean>(false);
   const { compact } = useLayoutOptions();
+
+  // Passkey is the default. A browser without WebAuthn can't create one, so it starts on the password.
+  useEffect(() => {
+    if (!isWebAuthnSupported()) {
+      setWebAuthnSupported(false);
+      setSelected(AuthenticationMethod.Password);
+    }
+  }, []);
   const [error, setError] = useState<string>("");
   const [samlData, setSamlData] = useState<{ url: string; fields: Record<string, string> } | null>(null);
 
@@ -69,6 +85,7 @@ export function RegisterForm({
 
   async function submitAndRegister(values: Inputs) {
     setLoading(true);
+    setAlreadyExists(false);
     try {
       const response = await registerUser({
         email: values.email,
@@ -77,6 +94,13 @@ export function RegisterForm({
         organization: organization,
         requestId: requestId,
       });
+
+      // branch on the stable code, never on the translated text
+      if ("code" in response && response.code === REGISTER_ERROR_ALREADY_EXISTS) {
+        setError("");
+        setAlreadyExists(true);
+        return response;
+      }
 
       handleServerActionResponse(response, router, setSamlData, setError);
 
@@ -109,6 +133,13 @@ export function RegisterForm({
 
   const { errors } = formState;
 
+  // "Sign in" from the already-exists message: same flow, with the typed e-mail prefilled.
+  const signInParams = new URLSearchParams();
+  if (requestId) signInParams.set("requestId", requestId);
+  if (organization) signInParams.set("organization", organization);
+  const typedEmail = watch("email");
+  if (typedEmail) signInParams.set("loginName", typedEmail);
+
   const [tosAndPolicyAccepted, setTosAndPolicyAccepted] = useState(false);
 
   // Check if legal acceptance is required
@@ -119,7 +150,7 @@ export function RegisterForm({
     <>
       {samlData && <AutoSubmitForm url={samlData.url} fields={samlData.fields} />}
       <form className="w-full">
-        <div className={`grid grid-cols-2 ${compact ? "mb-2 gap-3" : "mb-4 gap-4"}`}>
+        <div className={`grid grid-cols-2 ${compact ? "mb-0 gap-x-2 gap-y-1 sm:mb-1 sm:gap-x-3" : "mb-4 gap-4"}`}>
           <div className="">
             <TextInput
               type="firstname"
@@ -161,12 +192,16 @@ export function RegisterForm({
         {/* show chooser if both methods are allowed */}
         {loginSettings && loginSettings.allowLocalAuthentication && loginSettings.passkeysType == PasskeysType.ALLOWED && (
           <>
-            <p className={`ztdl-p block text-left ${compact ? "mt-2 mb-3" : "mt-4 mb-6"}`}>
+            <p className={`ztdl-p block text-left ${compact ? "mt-1 mb-2 sm:mt-2 sm:mb-3" : "mt-4 mb-6"}`}>
               <Translated i18nKey="selectMethod" namespace="register" />
             </p>
 
-            <div className={compact ? "pb-2" : "pb-4"}>
-              <AuthenticationMethodRadio selected={selected} selectionChanged={setSelected} />
+            <div className={compact ? "pb-1 sm:pb-2" : "pb-4"}>
+              <AuthenticationMethodRadio
+                selected={selected}
+                selectionChanged={setSelected}
+                recommendPasskey={webAuthnSupported}
+              />
             </div>
           </>
         )}
@@ -186,10 +221,23 @@ export function RegisterForm({
           </div>
         )}
 
-        <div className={`${compact ? "mt-4" : "mt-8"} flex w-full flex-row items-center justify-between`}>
-          <BackButton data-testid="back-button" />
+        {alreadyExists && (
+          <div className="py-4" data-testid="already-exists">
+            <Alert>
+              <Translated i18nKey="errors.alreadyExists" namespace="register" />
+            </Alert>
+            <p className="ztdl-p mt-3 text-sm">
+              <Link href={`/loginname?${signInParams}`} className="ztdl-link" data-testid="already-exists-sign-in">
+                <Translated i18nKey="signInInstead" namespace="register" />
+              </Link>
+            </p>
+          </div>
+        )}
+
+        <div className={`${compact ? "mt-2 sm:mt-3" : "mt-8"} flex w-full flex-col gap-2`}>
           <Button
             type="submit"
+            className="w-full"
             variant={ButtonVariants.Primary}
             disabled={loading || !canSubmit}
             onClick={handleSubmit((values) => {
@@ -205,6 +253,11 @@ export function RegisterForm({
             {loading && <Spinner className="mr-2 h-5 w-5" />}
             <Translated i18nKey="submit" namespace="register" />
           </Button>
+          {showBack && (
+            <div className="flex w-full justify-center">
+              <BackButton data-testid="back-button" />
+            </div>
+          )}
         </div>
       </form>
     </>

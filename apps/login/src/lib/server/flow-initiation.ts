@@ -9,6 +9,7 @@ import { getLanguageCookie, setLanguageCookie, type Cookie } from "@/lib/server/
 import { sendLoginname } from "@/lib/actions/loginname";
 import { shouldUILocalesOverrideCookie } from "@/lib/i18n";
 import { idpTypeToSlug } from "@/lib/idp";
+import { getLayoutOptions } from "@/lib/layout-options";
 import { buildCSP } from "@/lib/server/csp";
 import { createLogger } from "@/lib/server/logger";
 import { constructUrl } from "@/lib/server/service-url";
@@ -579,6 +580,25 @@ export async function handleOIDCFlowInitiation(params: FlowInitiationParams): Pr
         organization,
         orgDomain,
       });
+    }
+
+    // Opt-in start page (LOGIN_LAYOUT_START_PAGE=register): a visitor with no session, no known
+    // account, no login_hint and no explicit prompt starts on registration, with a link to sign in.
+    // prompt=login, login_hint, prompt=none and prompt=select_account keep their routing.
+    if (
+      authRequest &&
+      !authRequest.loginHint &&
+      !authRequest.prompt.some((p) => p !== Prompt.UNSPECIFIED) &&
+      getLayoutOptions().startPage === "register"
+    ) {
+      const registerUrl = constructUrl(request, "/register");
+      registerUrl.searchParams.set("requestId", requestId);
+
+      if (organization) {
+        registerUrl.searchParams.set("organization", organization);
+      }
+
+      return NextResponse.redirect(registerUrl);
     }
 
     // No session: resolve a login_hint straight to the next step if we can.

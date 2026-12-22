@@ -30,10 +30,10 @@ describe("Theme Configuration", () => {
   describe("DEFAULT_COMPONENT_ROUNDNESS", () => {
     it("should have correct default values for all components", () => {
       expect(DEFAULT_COMPONENT_ROUNDNESS).toEqual({
-        card: "mid",
-        button: "mid",
-        input: "mid",
-        image: "mid",
+        card: "pwa",
+        button: "pwa",
+        input: "pwa",
+        image: "pwa",
         avatar: "full",
         avatarContainer: "full",
         themeSwitch: "full",
@@ -60,19 +60,19 @@ describe("Theme Configuration", () => {
   describe("DEFAULT_THEME", () => {
     it("should have all required properties", () => {
       expect(DEFAULT_THEME).toEqual({
-        roundness: "mid",
+        roundness: "pwa",
         componentRoundness: DEFAULT_COMPONENT_ROUNDNESS,
         layout: "top-to-bottom",
         appearance: "flat",
-        spacing: "regular",
+        spacing: "compact",
       });
     });
 
     it("should have valid default values", () => {
-      expect(DEFAULT_THEME.roundness).toBe("mid");
+      expect(DEFAULT_THEME.roundness).toBe("pwa");
       expect(DEFAULT_THEME.layout).toBe("top-to-bottom");
       expect(DEFAULT_THEME.appearance).toBe("flat");
-      expect(DEFAULT_THEME.spacing).toBe("regular");
+      expect(DEFAULT_THEME.spacing).toBe("compact");
     });
   });
 
@@ -121,7 +121,7 @@ describe("Theme Configuration", () => {
       expect(config.componentRoundness).toEqual(DEFAULT_COMPONENT_ROUNDNESS);
       expect(config.componentRoundness?.avatar).toBe("full");
       expect(config.componentRoundness?.avatarContainer).toBe("full");
-      expect(config.componentRoundness?.card).toBe("mid");
+      expect(config.componentRoundness?.card).toBe("pwa");
     });
 
     it("should use layout from environment variable", () => {
@@ -292,9 +292,32 @@ describe("Theme Configuration", () => {
       const avatarClass = getComponentRoundness("avatar");
       const cardClass = getComponentRoundness("card");
 
-      // Avatar should use its default (full), card should use its default (mid)
+      // Avatar should use its default (full), card should use its default (pwa)
       expect(avatarClass).toBe(ROUNDNESS_CLASSES.full.avatar);
-      expect(cardClass).toBe(ROUNDNESS_CLASSES.mid.card);
+      expect(cardClass).toBe(ROUNDNESS_CLASSES.pwa.card);
+    });
+  });
+
+  describe("PWA look (default theme)", () => {
+    beforeEach(() => {
+      delete process.env.NEXT_PUBLIC_THEME_ROUNDNESS;
+      delete process.env.NEXT_PUBLIC_THEME_APPEARANCE;
+    });
+
+    it("gives buttons and inputs the small PWA radius and the card rounded-2xl", () => {
+      // 6px, measured on the PWA (UButton / UInput)
+      expect(getComponentRoundness("button")).toBe("rounded-md");
+      expect(getComponentRoundness("input")).toBe("rounded-md");
+      expect(getComponentRoundness("card")).toBe("rounded-2xl");
+    });
+
+    it("uses the flat appearance with no shadow classes", () => {
+      const { appearance } = getThemeConfig();
+      const flat = APPEARANCE_STYLES[appearance];
+
+      expect(appearance).toBe("flat");
+      [flat.card, flat.button, flat["idp-button"]].forEach((classes) => expect(classes).not.toMatch(/shadow/));
+      Object.values(ROUNDNESS_CLASSES.pwa).forEach((classes) => expect(classes).not.toMatch(/shadow/));
     });
   });
 

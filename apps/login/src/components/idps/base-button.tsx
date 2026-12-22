@@ -33,10 +33,11 @@ export const BaseButton = forwardRef<HTMLButtonElement, SignInWithIdentityProvid
       ref={ref}
       disabled={formStatus.pending}
       className={clsx(
-        `text-text-light-500 focus:border-primary-light-500 dark:text-text-dark-500 focus:dark:border-primary-dark-500 flex flex-1 cursor-pointer flex-row items-center px-4 text-sm transition-all outline-none hover:border-black hover:dark:border-white`,
+        `flex h-11 min-w-0 flex-1 cursor-pointer flex-row items-center px-3 text-sm font-medium text-[var(--pwa-text)] transition-colors outline-none hover:bg-black/5 hover:dark:bg-white/10`,
+        // IdP icons come as 48px boxes; the PWA uses 20px icons.
+        `[&_.h-12.w-12]:h-5 [&_.h-12.w-12]:w-5 [&_.h-12.w-12]:shrink-0 [&_.ml-4]:ml-3`,
         buttonRoundness,
         idpButtonAppearance,
-        `bg-background-light-400 dark:bg-background-dark-500`, // Keep background as fallback for non-glass themes
         props.className,
       )}
     >

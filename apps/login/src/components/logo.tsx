@@ -3,10 +3,12 @@ type Props = {
   lightSrc?: string;
   height?: number;
   width?: number;
+  /** When set, the logo is a link to this address. */
+  href?: string;
 };
 
-export function Logo({ lightSrc, darkSrc, height = 40, width = 147.5 }: Props) {
-  return (
+export function Logo({ lightSrc, darkSrc, height = 40, width = 147.5, href }: Props) {
+  const images = (
     <>
       {darkSrc && (
         <div className="hidden dark:flex">
@@ -19,5 +21,15 @@ export function Logo({ lightSrc, darkSrc, height = 40, width = 147.5 }: Props) {
         </div>
       )}
     </>
+  );
+
+  if (!href) {
+    return images;
+  }
+
+  return (
+    <a href={href} data-testid="logo-link" aria-label="Home">
+      {images}
+    </a>
   );
 }

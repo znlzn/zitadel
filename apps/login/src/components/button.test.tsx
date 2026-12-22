@@ -157,6 +157,22 @@ describe("Button Component", () => {
     });
   });
 
+  describe("PWA look", () => {
+    it("fades the disabled primary button instead of turning it grey", () => {
+      const { container } = render(<Button disabled>Primary</Button>);
+      const button = container.querySelector("button");
+      expect(button).toHaveClass("disabled:opacity-50", "font-semibold", "h-11");
+      expect(button?.className).not.toMatch(/disabled:bg-gray/);
+    });
+
+    it("renders the ghost variant without a visible border or fill", () => {
+      const { container } = render(<Button variant={ButtonVariants.Ghost}>Back</Button>);
+      const button = container.querySelector("button");
+      expect(button).toHaveClass("border-transparent");
+      expect(button?.className).not.toMatch(/(^|\s)bg-/);
+    });
+  });
+
   describe("getButtonClasses", () => {
     it("should return valid class string", () => {
       const classes = getButtonClasses(ButtonSizes.Small, ButtonVariants.Primary, ButtonColors.Primary);

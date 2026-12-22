@@ -5,17 +5,48 @@
 @layer base {
   h1,
   .ztdl-h1 {
-    @apply text-center text-2xl;
+    @apply text-center text-xl font-semibold sm:text-2xl;
   }
 
   .ztdl-p {
-    @apply text-text-light-secondary-500 dark:text-text-dark-secondary-500 text-sm;
+    @apply text-sm text-[var(--pwa-muted)];
+  }
+
+  // Links like in the PWA: primary colour, no standing underline, underline on hover and keyboard focus.
+  .ztdl-link {
+    @apply text-primary-light-500 dark:text-primary-dark-500 font-medium no-underline hover:underline focus-visible:underline;
   }
 }
 
 html {
   --background-color: #ffffff;
   --dark-background-color: #000000;
+
+  // Surfaces and strokes measured on the PWA (Nuxt UI tokens, build-and-test/evidence/pwa-tokens-fix1.md).
+  --pwa-surface: #f8fafc; // --ui-bg-muted
+  --pwa-border: #e2e8f0; // --ui-border
+  --pwa-field: #50657b; // input and outline button ring
+  --pwa-text: #002152; // headings
+  --pwa-muted: #50657b; // --ui-text-muted
+}
+
+html.dark {
+  --pwa-surface: #0d2239;
+  --pwa-border: #354960;
+  --pwa-field: #6f87a1;
+  --pwa-text: #f3f8ff;
+  --pwa-muted: #bacbda;
+}
+
+// Keyboard focus outline in the primary colour, like the PWA.
+// Fields draw their own primary ring (see input.tsx), so they skip the outline.
+:focus-visible:not(input):not(textarea) {
+  outline: 2px solid var(--theme-light-primary-500);
+  outline-offset: 2px;
+}
+
+.dark :focus-visible:not(input):not(textarea) {
+  outline-color: var(--theme-dark-primary-500);
 }
 
 .form-checkbox {

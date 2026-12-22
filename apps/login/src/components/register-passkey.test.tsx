@@ -66,6 +66,36 @@ describe("RegisterPasskey", () => {
     expect(url.get("loginName")).toBe("user@example.com");
   });
 
+  test("cancelling the browser prompt shows a message and a link to set a password instead", async () => {
+    Object.defineProperty(navigator, "credentials", {
+      configurable: true,
+      value: { create: vi.fn().mockRejectedValue(new DOMException("cancelled", "NotAllowedError")) },
+    });
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    render(
+      <RegisterPasskey
+        sessionId="session-1"
+        loginName="user@example.com"
+        organization="org-1"
+        requestId="oidc_test"
+        isPrompt={false}
+      />,
+    );
+    const submit = screen.getByTestId("submit-button");
+    await waitFor(() => expect(submit).not.toBeDisabled());
+    fireEvent.click(submit);
+
+    expect(await screen.findByTestId("passkey-cancelled")).toBeInTheDocument();
+    const href = screen.getByTestId("use-password-instead").getAttribute("href") ?? "";
+    const params = new URLSearchParams(href.split("?")[1]);
+    expect(href.startsWith("/password/set?")).toBe(true);
+    expect(params.get("initial")).toBe("true");
+    expect(params.get("requestId")).toBe("oidc_test");
+    expect(params.get("loginName")).toBe("user@example.com");
+    expect(verifyPasskeyRegistration).not.toHaveBeenCalled();
+  });
+
   test("uses the session when there is no code", async () => {
     render(<RegisterPasskey sessionId="session-1" isPrompt={false} />);
 

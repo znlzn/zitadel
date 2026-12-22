@@ -26,6 +26,8 @@
     "title": "Welcome back!",
     "description": "Enter your login details.",
     "register": "Register new user",
+    "registerLink": "Don't have an account? Create one for free",
+    "signInWithPasskey": "Sign in with a passkey",
     "submit": "Continue",
     "labels": {
       "loginname": "Loginname",
@@ -50,7 +52,9 @@
       "localAuthenticationNotAllowed": "Local authentication is not allowed! Contact your administrator for more information.",
       "passkeysNotAllowed": "Passkeys not allowed! Contact your administrator for more information.",
       "couldNotFindIdentityProvider": "Could not find identity provider.",
-      "userNotActive": "User is not active. Contact your administrator for more information."
+      "userNotActive": "User is not active. Contact your administrator for more information.",
+      "noPasskey": "This account has no passkey yet. Sign in another way.",
+      "enterLoginForPasskey": "Enter your email or username"
     }
   },
   "zitadel": {
@@ -310,6 +314,8 @@
         "link": "Passkey Authentication"
       },
       "skip": "Skip",
+      "cancelled": "We couldn't create the passkey. You can try again or set a password.",
+      "usePasswordInstead": "Set a password instead",
       "submit": "Continue"
     }
   },
@@ -327,6 +333,8 @@
   "register": {
     "methods": {
       "passkey": "Passkey",
+      "recommended": "Recommended",
+      "passkeyBenefit": "Faster and safer than a password",
       "password": "Password"
     },
     "disabled": {
@@ -374,9 +382,10 @@
       "userNotFound": "User not found in the system",
       "couldNotLinkIDP": "Could not link IDP to user",
       "couldNotRegisterUser": "Could not register user",
-      "sessionMismatch": "The registration was started in another browser. Please sign in with your identity provider again."
+      "sessionMismatch": "The registration was started in another browser. Please sign in with your identity provider again.",
+      "alreadyExists": "An account with this email already exists."
     },
-    "signInInstead": "Already have an account? Sign in"
+    "signInInstead": "I already have an account — sign in"
   },
   "invite": {
     "title": "Invite User",

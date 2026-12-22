@@ -69,11 +69,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <LanguageProvider>
                 <LayoutOptionsProvider options={getLayoutOptions()}>
                   <BackgroundWrapper
-                    className={`bg-background-light-600 dark:bg-background-dark-600 relative flex min-h-screen flex-col justify-center`}
+                    className={`bg-background-light-500 dark:bg-background-dark-500 relative flex min-h-screen flex-col items-center justify-center`}
                   >
-                    <div className="relative mx-auto w-full max-w-[1100px] py-8">
+                    <div className="relative mx-auto w-full max-w-[1100px] py-4 sm:py-8">
                       <div>{children}</div>
-                      <div className="mx-auto flex max-w-[440px] flex-row items-center justify-end space-x-4 px-4 py-4 md:max-w-full md:px-8">
+                      {/* Language and theme switches sit centred under the card, like a PWA footer. */}
+                      <div
+                        className="mx-auto flex flex-row items-center justify-center gap-4 px-4 py-3"
+                        data-testid="login-footer"
+                      >
                         <LanguageSwitcher languages={languages} />
                         <ThemeSwitch />
                       </div>

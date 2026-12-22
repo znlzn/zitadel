@@ -1134,3 +1134,117 @@ describe("handleOIDCFlowInitiation — idp scope (urn:zitadel:iam:org:idp:id)", 
     expect(isIdpFlowProofValid(successUrl.searchParams.get("flowFingerprint") ?? undefined, "other-fp")).toBe(false);
   });
 });
+
+describe("handleOIDCFlowInitiation — LOGIN_LAYOUT_START_PAGE=register", () => {
+  let mockGetAuthRequest: ReturnType<typeof vi.fn>;
+  let mockSendLoginname: ReturnType<typeof vi.fn>;
+  let mockFindValidSession: ReturnType<typeof vi.fn>;
+
+  const knownCookie = makeCookie("session-known", { loginName: "user@org.com", organization: "111111" });
+
+  function authRequestWith(overrides: Record<string, unknown>) {
+    mockGetAuthRequest.mockResolvedValue({
+      authRequest: { id: "abc123", uiLocales: [], scope: [], prompt: [], loginHint: undefined, ...overrides },
+    });
+  }
+
+  async function locationFor(params?: Partial<FlowInitiationParams>) {
+    const res = await handleOIDCFlowInitiation(makeBaseParams(params));
+    return res.headers.get("location") ?? "";
+  }
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    vi.unstubAllEnvs();
+    vi.stubEnv("LOGIN_LAYOUT_START_PAGE", "register");
+
+    const zitadel = await import("@/lib/server/zitadel");
+    const serviceUrl = await import("@/lib/server/service-url");
+    const session = await import("@/lib/server/session");
+    const authUtils = await import("@/lib/server/auth-utils");
+    const loginname = await import("@/lib/actions/loginname");
+
+    mockGetAuthRequest = vi.mocked(zitadel.getAuthRequest);
+    mockFindValidSession = vi.mocked(session.findValidSession);
+    mockSendLoginname = vi.mocked(loginname.sendLoginname);
+    vi.mocked(zitadel.getLoginSettings).mockResolvedValue(undefined);
+    vi.mocked(zitadel.getSecuritySettings).mockResolvedValue(undefined);
+    vi.mocked(authUtils.getValidLocaleFromUILocales).mockReturnValue(null);
+    vi.mocked(serviceUrl.constructUrl).mockImplementation(
+      (_req: any, path: string) => new URL(`https://example.com${path}`),
+    );
+
+    mockFindValidSession.mockResolvedValue(null);
+    mockSendLoginname.mockResolvedValue(undefined);
+    authRequestWith({});
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  test("starts on /register with the requestId when there is no session, hint or prompt", async () => {
+    const location = await locationFor();
+
+    expect(location).toContain("/register");
+    expect(location).toContain("requestId=oidc_abc123");
+  });
+
+  test("keeps the organization from the scope on /register", async () => {
+    authRequestWith({ scope: ["urn:zitadel:iam:org:id:111111"] });
+
+    expect(await locationFor()).toContain("organization=111111");
+  });
+
+  test("prompt=login still goes to /loginname", async () => {
+    const { Prompt } = await import("@zitadel/proto/zitadel/oidc/v2/authorization_pb");
+    authRequestWith({ prompt: [Prompt.LOGIN] });
+
+    const location = await locationFor();
+
+    expect(location).toContain("/loginname");
+    expect(location).not.toContain("/register");
+  });
+
+  test("login_hint keeps the hint path", async () => {
+    authRequestWith({ loginHint: "jan@example.com" });
+    mockSendLoginname.mockResolvedValue({ redirect: "/password?requestId=oidc_abc123" });
+
+    const location = await locationFor();
+
+    expect(location).toContain("/password");
+    expect(location).not.toContain("/register");
+  });
+
+  test("a known account in the cookie still goes to /accounts", async () => {
+    const location = await locationFor({ sessionCookies: [knownCookie] });
+
+    expect(location).toContain("/accounts");
+    expect(location).not.toContain("/register");
+  });
+
+  test("an active session is not sent to /register", async () => {
+    const session = { id: "session-known", factors: { user: { id: "u1", organizationId: "111111" } } };
+    mockFindValidSession.mockResolvedValue(null);
+
+    const location = await locationFor({ sessions: [session] as any, sessionCookies: [knownCookie] });
+
+    expect(location).not.toContain("/register");
+  });
+
+  test("prompt=none never renders registration", async () => {
+    const { Prompt } = await import("@zitadel/proto/zitadel/oidc/v2/authorization_pb");
+    authRequestWith({ prompt: [Prompt.NONE] });
+
+    expect(await locationFor()).not.toContain("/register");
+  });
+
+  test("is off by default: starts on /loginname like upstream", async () => {
+    vi.unstubAllEnvs();
+
+    const location = await locationFor();
+
+    expect(location).toContain("/loginname");
+    expect(location).not.toContain("/register");
+  });
+});

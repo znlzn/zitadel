@@ -100,12 +100,17 @@ export default async function Page(props: { searchParams: Promise<Record<string 
 
   return (
     <DynamicTheme branding={branding}>
-      <div className="flex flex-col space-y-4">
+      <div className="flex flex-col space-y-2 sm:space-y-4">
         <h1>
           <Translated i18nKey="title" namespace="register" />
         </h1>
         <p className="ztdl-p">
           <Translated i18nKey="description" namespace="register" />
+        </p>
+        <p className="ztdl-p text-sm">
+          <Link href={`/loginname?${signInParams}`} className="ztdl-link" data-testid="sign-in-link">
+            <Translated i18nKey="signInInstead" namespace="register" />
+          </Link>
         </p>
       </div>
 
@@ -138,6 +143,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
             email={email}
             requestId={requestId}
             loginSettings={loginSettings}
+            showBack={layout.startPage !== "register"}
           ></RegisterForm>
         )}
 
@@ -149,18 +155,6 @@ export default async function Page(props: { searchParams: Promise<Record<string 
               organization={organization}
             ></SignInWithIdp>
           </>
-        )}
-
-        {layout.registerSignInLink && (
-          <p className={`ztdl-p text-center text-sm ${layout.compact ? "mt-3" : "mt-6"}`}>
-            <Link
-              href={`/loginname?${signInParams}`}
-              className="hover:text-primary-light-500 dark:hover:text-primary-dark-500 transition-all"
-              data-testid="sign-in-link"
-            >
-              <Translated i18nKey="signInInstead" namespace="register" />
-            </Link>
-          </p>
         )}
       </div>
     </DynamicTheme>

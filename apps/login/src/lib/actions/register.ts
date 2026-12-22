@@ -1,6 +1,7 @@
 "use server";
 
 import { completeFlowOrGetUrl } from "@/lib/actions/flow";
+import { REGISTER_ERROR_ALREADY_EXISTS, type RegisterErrorCode } from "@/lib/register-errors";
 import { getBindingIdCookie } from "@/lib/server/fingerprint";
 import { isIdpFlowProofValid } from "@/lib/server/idp-flow-proof";
 import { createLogger } from "@/lib/server/logger";
@@ -69,7 +70,11 @@ export type RegisterUserResponse = {
 };
 export async function registerUser(
   command: RegisterUserCommand,
-): Promise<{ error: string } | { redirect: string } | { samlData: { url: string; fields: Record<string, string> } }> {
+): Promise<
+  | { error: string; code?: RegisterErrorCode }
+  | { redirect: string }
+  | { samlData: { url: string; fields: Record<string, string> } }
+> {
   const t = await getTranslations("register");
   const _headers = await headers();
   const { serviceConfig } = getServiceConfig(_headers);
@@ -97,8 +102,15 @@ export async function registerUser(
     organization: command.organization,
   }).catch((error) => {
     logger.error("Failed to create user", { error });
+    if (error instanceof ConnectError && error.code === Code.AlreadyExists) {
+      return REGISTER_ERROR_ALREADY_EXISTS;
+    }
     return null;
   });
+
+  if (addResponse === REGISTER_ERROR_ALREADY_EXISTS) {
+    return { error: t("errors.alreadyExists"), code: REGISTER_ERROR_ALREADY_EXISTS };
+  }
 
   if (!addResponse) {
     return { error: t("errors.couldNotCreateUser") };
